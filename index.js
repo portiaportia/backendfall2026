@@ -38,6 +38,8 @@ const houseSchema = new mongoose.Schema({
     features:[String]
 });
 
+const House = mongoose.model("House", houseSchema);
+
   app.get("/api/houses", (req,res)=>{
     res.send(houses);
 });
