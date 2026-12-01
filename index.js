@@ -77,7 +77,7 @@ app.post("/api/houses", upload.single("img"), async(req,res)=>{
 });
 
 
-app.put("/api/houses/:id", upload.single("img") , (req,res)=>{
+app.put("/api/houses/:id", upload.single("img") , async(req,res)=>{
 
     const result = validateHouse(req.body);
 
@@ -99,7 +99,15 @@ app.put("/api/houses/:id", upload.single("img") , (req,res)=>{
     if(req.file){
         fieldsToUpdate.main_image = req.file.filename;
     }
+
+    const success = await House.updateOne({_id:req.params.id},fieldsToUpdate);
     
+    if(!success) {
+      res.status(404).send("House not found");
+      return;
+    }
+
+    const house = await House.findById(req.params.id);
     res.status(200).send(house);
 
 });
