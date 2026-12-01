@@ -40,10 +40,11 @@ const houseSchema = new mongoose.Schema({
 
 const House = mongoose.model("House", houseSchema);
 
-  app.get("/api/houses", (req,res)=>{
+app.get("/api/houses", async(req,res)=>{
+    const houses = await House.find();
     res.send(houses);
 });
-
+/*
 app.get("/api/houses/:id", (req,res)=>{
   const house=houses.find((h)=>h._id===parseInt(req.params.id));
   res.send(house);
@@ -122,7 +123,7 @@ app.delete("/api/houses/:id", (req,res)=>{
     houses.splice(index,1);
     res.status(200).send(house);
 });
-
+*/
 const validateHouse = (house) => {
     const schema = Joi.object({
         _id:Joi.allow(""),
