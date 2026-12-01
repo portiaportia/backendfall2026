@@ -49,8 +49,8 @@ app.get("/api/houses/:id", async(req,res)=>{
   const house= await House.findById(req.params.id);
   res.send(house);
 });
-/*
-app.post("/api/houses", upload.single("img"), (req,res)=>{
+
+app.post("/api/houses", upload.single("img"), async(req,res)=>{
     const result = validateHouse(req.body);
 
     if(result.error){
@@ -59,24 +59,24 @@ app.post("/api/houses", upload.single("img"), (req,res)=>{
         return;
     }
 
-    const house = {
-        _id:houses.length+1,
+    const house = new House({
         name:req.body.name,
         size:req.body.size,
         bedrooms:req.body.bedrooms,
         bathrooms:req.body.bathrooms,
         features:req.body.features.split(/\r?\n/).filter(line => line.trim() !== "")
-    };
+    });
 
     if(req.file){
         house.main_image = req.file.filename;
     }
 
-    houses.push(house);
+    const newHouse = await house.save();
 
-    res.status(200).send(house);
+    res.status(200).send(newHouse);
 });
 
+/*
 app.put("/api/houses/:id", upload.single("img") , (req,res)=>{
     console.log("In put");
     //console.log(req.body);
