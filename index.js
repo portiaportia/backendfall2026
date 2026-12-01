@@ -44,12 +44,12 @@ app.get("/api/houses", async(req,res)=>{
     const houses = await House.find();
     res.send(houses);
 });
-/*
-app.get("/api/houses/:id", (req,res)=>{
-  const house=houses.find((h)=>h._id===parseInt(req.params.id));
+
+app.get("/api/houses/:id", async(req,res)=>{
+  const house= await House.findById(req.params.id);
   res.send(house);
 });
-
+/*
 app.post("/api/houses", upload.single("img"), (req,res)=>{
     const result = validateHouse(req.body);
 
