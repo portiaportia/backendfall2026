@@ -2,6 +2,8 @@ const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
 const Joi = require("joi");
+const mongoose = require("mongoose");
+require("dotenv").config();
 const app = express();
 app.use(express.static("public"));
 app.use(express.json());
@@ -18,47 +20,25 @@ const storage = multer.diskStorage({
   
 const upload = multer({ storage: storage });
 
-let houses = [
-    {
-        "_id":1,
-        "name": "Farmhouse",
-        "size": 2000,
-        "bedrooms": 3,
-        "bathrooms": 2.5,
-        "features": [
-            "wrap around porch",
-            "attached garage"
-        ],
-        "main_image": "farm.webp"
-    },
-    {
-        "_id":2,
-        "name": "Mountain House",
-        "size": 1700,
-        "bedrooms": 3,
-        "bathrooms": 2,
-        "features": [
-            "grand porch",
-            "covered deck"
-        ],
-        "main_image": "mountain-house.webp"
-    },
-    {
-        "_id":3,
-        "name": "Lake House",
-        "size": 3000,
-        "bedrooms": 4,
-        "bathrooms": 3,
-        "features": [
-            "covered deck",
-            "outdoor kitchen",
-            "pool house"
-        ],
-        "main_image": "farm.webp"
-    }
-]
+mongoose
+  .connect(process.env.MONGODB_URI)
+  .then(() => {
+    console.log("connected to mongodb");
+  })
+  .catch((error) => {
+    console.log("couldn't connect to mongodb", error);
+  });
 
-app.get("/api/houses", (req,res)=>{
+const houseSchema = new mongoose.Schema({
+    name: String,
+    size: Number,
+    bedrooms: Number,
+    bathrooms: Number,
+    main_image: String,
+    features:[String]
+});
+
+  app.get("/api/houses", (req,res)=>{
     res.send(houses);
 });
 
@@ -81,7 +61,8 @@ app.post("/api/houses", upload.single("img"), (req,res)=>{
         name:req.body.name,
         size:req.body.size,
         bedrooms:req.body.bedrooms,
-        bathrooms:req.body.bathrooms
+        bathrooms:req.body.bathrooms,
+        features:req.body.features.split(/\r?\n/).filter(line => line.trim() !== "")
     };
 
     if(req.file){
